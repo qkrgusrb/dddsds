@@ -1,0 +1,2210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>스마트 에너지 관리 시스템</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --background: #0a1628;
+      --foreground: #e8edf5;
+      --card: #0f1f34;
+      --card-foreground: #e8edf5;
+      --primary: #1f86ff;
+      --primary-foreground: #ffffff;
+      --secondary: #1a2a42;
+      --secondary-foreground: #e8edf5;
+      --muted: #1a2a42;
+      --muted-foreground: #94a7c0;
+      --accent: #1fd36f;
+      --accent-foreground: #ffffff;
+      --destructive: #ef4444;
+      --destructive-foreground: #ffffff;
+      --border: #223650;
+      --input: #1a2a42;
+      --chart-purple: #8758ff;
+      --chart-orange: #ff9d13;
+      --chart-cyan: #27d9e8;
+      --chart-yellow: #f59e0b;
+      --sidebar: #0d1928;
+      --sidebar-border: #223650;
+      --sidebar-accent: #152236;
+      --radius: 0.625rem;
+    }
+
+    /* Light Mode */
+    :root.light {
+      --background: #f8fafc;
+      --foreground: #1e293b;
+      --card: #ffffff;
+      --card-foreground: #1e293b;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #1e293b;
+      --muted: #f1f5f9;
+      --muted-foreground: #64748b;
+      --accent: #10b981;
+      --accent-foreground: #ffffff;
+      --destructive: #dc2626;
+      --destructive-foreground: #ffffff;
+      --border: #e2e8f0;
+      --input: #f1f5f9;
+      --chart-purple: #7c3aed;
+      --chart-orange: #f97316;
+      --chart-cyan: #06b6d4;
+      --chart-yellow: #eab308;
+      --sidebar: #ffffff;
+      --sidebar-border: #e2e8f0;
+      --sidebar-accent: #f1f5f9;
+    }
+
+    :root.light .chart-grid {
+      stroke: rgba(0, 0, 0, 0.1);
+    }
+
+    :root.light .chart-axis {
+      stroke: #64748b;
+      fill: #64748b;
+    }
+
+    :root.light tbody tr:hover {
+      background-color: rgba(0, 0, 0, 0.05);
+    }
+
+    :root.light th {
+      background-color: rgba(0, 0, 0, 0.05);
+    }
+
+    :root.light tbody tr {
+      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    :root.light ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    :root.light ::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.15);
+    }
+
+    :root.light ::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    :root.light .weather-badge {
+      background-color: rgba(0, 0, 0, 0.05);
+    }
+
+    :root.light .nav-item {
+      color: rgba(30, 41, 59, 0.8);
+    }
+
+    :root.light .nav-item:hover {
+      color: #1e293b;
+    }
+
+    :root.light .nav-item.active {
+      background: linear-gradient(to right, rgba(37, 99, 235, 0.9), rgba(37, 99, 235, 0.7));
+      color: #ffffff;
+    }
+
+    :root.light .sidebar-status {
+      background-color: rgba(0, 0, 0, 0.02);
+      border-color: var(--border);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: var(--background);
+      color: var(--foreground);
+      min-height: 100vh;
+    }
+
+    /* Layout */
+    .app-container {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      display: none;
+      flex-direction: column;
+      width: 260px;
+      min-width: 200px;
+      background-color: var(--sidebar);
+      border-right: 1px solid var(--sidebar-border);
+    }
+
+    @media (min-width: 1024px) {
+      .sidebar {
+        display: flex;
+      }
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px;
+      height: 72px;
+    }
+
+    .logo-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: rgba(31, 211, 111, 0.2);
+    }
+
+    .logo-icon svg {
+      width: 20px;
+      height: 20px;
+      color: var(--accent);
+    }
+
+    .logo-text h1 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--foreground);
+      line-height: 1.2;
+    }
+
+    .logo-text p {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    /* Navigation */
+    .nav-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 16px 12px;
+      flex: 1;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(232, 237, 245, 0.8);
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+    }
+
+    .nav-item:hover {
+      background-color: var(--sidebar-accent);
+      color: var(--foreground);
+    }
+
+    .nav-item.active {
+      background: linear-gradient(to right, rgba(31, 134, 255, 0.8), rgba(31, 134, 255, 0.5));
+      color: var(--primary-foreground);
+      box-shadow: 0 4px 12px rgba(31, 134, 255, 0.3);
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* System Status Card in Sidebar */
+    .sidebar-status {
+      margin: 12px;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--sidebar-border);
+      background-color: rgba(21, 34, 54, 0.5);
+    }
+
+    .sidebar-status h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--foreground);
+      margin-bottom: 12px;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      padding: 4px 0;
+    }
+
+    .status-row .label {
+      color: var(--muted-foreground);
+    }
+
+    .status-row .value {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--foreground);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--accent);
+    }
+
+    .status-dot.pulse {
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .status-divider {
+      border-top: 1px solid var(--sidebar-border);
+      margin-top: 8px;
+      padding-top: 8px;
+    }
+
+    /* Main Content */
+    .main-content {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+      height: 100vh;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      min-height: 72px;
+    }
+
+    @media (max-width: 1023px) {
+      .header {
+        padding: 16px;
+      }
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .menu-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: none;
+      color: var(--foreground);
+      cursor: pointer;
+      border-radius: 8px;
+    }
+
+    .menu-btn:hover {
+      background-color: var(--muted);
+    }
+
+    @media (min-width: 1024px) {
+      .menu-btn {
+        display: none;
+      }
+    }
+
+    .header-title h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--foreground);
+    }
+
+    .header-title p {
+      font-size: 14px;
+      color: var(--muted-foreground);
+      display: none;
+    }
+
+    @media (min-width: 640px) {
+      .header-title p {
+        display: block;
+      }
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-info {
+      display: none;
+      align-items: center;
+      gap: 16px;
+      font-size: 14px;
+      color: var(--muted-foreground);
+    }
+
+    @media (min-width: 768px) {
+      .header-info {
+        display: flex;
+      }
+    }
+
+    .weather-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background-color: rgba(26, 42, 66, 0.5);
+    }
+
+    .weather-badge svg {
+      width: 16px;
+      height: 16px;
+      color: var(--primary);
+    }
+
+    .weather-badge .temp {
+      font-weight: 500;
+    }
+
+    .weather-badge .desc {
+      font-size: 12px;
+    }
+
+    .datetime {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .datetime svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .icon-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: none;
+      color: var(--foreground);
+      cursor: pointer;
+      border-radius: 8px;
+      position: relative;
+    }
+
+    .icon-btn:hover {
+      background-color: var(--muted);
+    }
+
+    .icon-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .notification-dot {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--destructive);
+    }
+
+    /* Content Area */
+    .content-area {
+      flex: 1;
+      overflow: auto;
+      padding: 24px;
+    }
+
+    @media (max-width: 1023px) {
+      .content-area {
+        padding: 16px;
+      }
+    }
+
+    /* Page Container */
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    /* Footer */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 24px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted-foreground);
+      min-height: 48px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 1023px) {
+      .footer {
+        padding: 12px 16px;
+      }
+    }
+
+    .footer b {
+      color: var(--accent);
+    }
+
+    .footer-item {
+      display: none;
+    }
+
+    @media (min-width: 640px) {
+      .footer-item.sm {
+        display: block;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .footer-item.md {
+        display: block;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .footer-item.lg {
+        display: block;
+      }
+    }
+
+    /* Card Component */
+    .card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px 8px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--foreground);
+    }
+
+    @media (min-width: 1024px) {
+      .card-title {
+        font-size: 18px;
+      }
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .card-content {
+      padding: 8px 20px 20px;
+    }
+
+    /* Grid Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 1280px) {
+      .grid-2 {
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .grid-3 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .grid-3 {
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 24px;
+      }
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .grid-4 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .grid-4 {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+      }
+    }
+
+    .grid-main-side {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 1024px) {
+      .grid-main-side {
+        grid-template-columns: 1.7fr 0.8fr;
+        gap: 24px;
+      }
+    }
+
+    /* Table Styles */
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    @media (min-width: 1024px) {
+      table {
+        font-size: 14px;
+      }
+    }
+
+    thead tr {
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      text-align: left;
+      padding: 8px;
+      font-weight: 500;
+      color: var(--foreground);
+      background-color: rgba(26, 42, 66, 0.3);
+    }
+
+    th.center {
+      text-align: center;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(34, 54, 80, 0.5);
+      transition: background-color 0.2s;
+    }
+
+    tbody tr:hover {
+      background-color: rgba(26, 42, 66, 0.2);
+    }
+
+    td {
+      padding: 8px;
+    }
+
+    td.center {
+      text-align: center;
+    }
+
+    td.primary {
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    td.muted {
+      color: var(--muted-foreground);
+    }
+
+    /* Badge */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge-success {
+      background-color: rgba(31, 211, 111, 0.2);
+      color: var(--accent);
+    }
+
+    .badge-warning {
+      background-color: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+    }
+
+    .badge-danger {
+      background-color: var(--destructive);
+      color: white;
+    }
+
+    .badge-info {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .badge-purple {
+      background-color: rgba(135, 88, 255, 0.2);
+      color: var(--chart-purple);
+    }
+
+    /* Button */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+
+    .btn-primary:hover {
+      background-color: rgba(31, 134, 255, 0.8);
+    }
+
+    .btn-secondary {
+      background-color: var(--secondary);
+      color: var(--secondary-foreground);
+    }
+
+    .btn-secondary:hover {
+      background-color: rgba(26, 42, 66, 0.8);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 4px;
+    }
+
+    /* Metric Card */
+    .metric-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-card .card-content {
+      padding: 16px 20px;
+    }
+
+    .metric-content {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .metric-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .metric-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .metric-icon.primary { background-color: var(--primary); }
+    .metric-icon.accent { background-color: var(--accent); }
+    .metric-icon.purple { background-color: var(--chart-purple); }
+    .metric-icon.orange { background-color: var(--chart-orange); }
+    .metric-icon.cyan { background-color: var(--chart-cyan); }
+    .metric-icon.destructive { background-color: var(--destructive); }
+
+    .metric-info {
+      flex: 1;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    @media (min-width: 1024px) {
+      .metric-label {
+        font-size: 14px;
+      }
+    }
+
+    .metric-value {
+      font-size: 24px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    @media (min-width: 1024px) {
+      .metric-value {
+        font-size: 30px;
+      }
+    }
+
+    .metric-value .unit {
+      font-size: 16px;
+      font-weight: 500;
+      margin-left: 4px;
+    }
+
+    @media (min-width: 1024px) {
+      .metric-value .unit {
+        font-size: 18px;
+      }
+    }
+
+    .metric-change {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      margin-top: 4px;
+    }
+
+    .metric-change .value {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .metric-chart {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      width: 96px;
+      height: 64px;
+      opacity: 0.6;
+    }
+
+    /* Chart Placeholder */
+    .chart-placeholder {
+      height: 280px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted-foreground);
+      gap: 8px;
+    }
+
+    @media (min-width: 1024px) {
+      .chart-placeholder {
+        height: 320px;
+      }
+    }
+
+    .chart-placeholder svg {
+      width: 48px;
+      height: 48px;
+      opacity: 0.5;
+    }
+
+    .chart-placeholder p {
+      font-size: 14px;
+    }
+
+    /* Chart Container */
+    .chart-container {
+      height: 280px;
+      position: relative;
+    }
+
+    @media (min-width: 1024px) {
+      .chart-container {
+        height: 320px;
+      }
+    }
+
+    .chart-container.tall {
+      height: 400px;
+    }
+
+    @media (min-width: 1024px) {
+      .chart-container.tall {
+        height: 500px;
+      }
+    }
+
+    /* Status Panel */
+    .status-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(34, 54, 80, 0.5);
+    }
+
+    .status-item:last-child {
+      border-bottom: none;
+    }
+
+    .status-item .label {
+      font-size: 14px;
+      color: var(--muted-foreground);
+    }
+
+    .status-item .value {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--foreground);
+    }
+
+    /* Summary Panel */
+    .summary-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .summary-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .summary-item .label {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .summary-item .value {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--foreground);
+    }
+
+    .summary-item .value.highlight {
+      color: var(--accent);
+    }
+
+    /* System Status Cards */
+    .system-card {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .system-card .card-header {
+      padding-bottom: 8px;
+    }
+
+    .system-card .card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .system-card .card-title svg {
+      width: 20px;
+      height: 20px;
+      color: var(--muted-foreground);
+    }
+
+    .system-card .card-content {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px 32px;
+    }
+
+    .system-value {
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    @media (min-width: 1024px) {
+      .system-value {
+        font-size: 48px;
+      }
+    }
+
+    /* Form Controls */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-label {
+      font-size: 14px;
+      color: var(--muted-foreground);
+    }
+
+    .form-input,
+    .form-select {
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--input);
+      color: var(--foreground);
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .form-input:focus,
+    .form-select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .form-select {
+      cursor: pointer;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media (min-width: 768px) {
+      .settings-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Section Spacing */
+    .space-y-4 > * + * {
+      margin-top: 16px;
+    }
+
+    .space-y-6 > * + * {
+      margin-top: 24px;
+    }
+
+    /* Mobile Menu Overlay */
+    .mobile-menu-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 40;
+    }
+
+    .mobile-menu-overlay.active {
+      display: block;
+    }
+
+    .mobile-sidebar {
+      position: fixed;
+      top: 0;
+      left: -280px;
+      width: 280px;
+      height: 100vh;
+      background-color: var(--sidebar);
+      border-right: 1px solid var(--sidebar-border);
+      z-index: 50;
+      transition: left 0.3s ease;
+      overflow-y: auto;
+    }
+
+    .mobile-sidebar.active {
+      left: 0;
+    }
+
+    @media (min-width: 1024px) {
+      .mobile-menu-overlay,
+      .mobile-sidebar {
+        display: none !important;
+      }
+    }
+
+    /* Mini Chart SVG */
+    .mini-chart {
+      width: 100%;
+      height: 100%;
+    }
+
+    .mini-chart path.fill {
+      fill: url(#miniChartGradient);
+    }
+
+    .mini-chart path.stroke {
+      fill: none;
+      stroke: var(--primary);
+      stroke-width: 2;
+    }
+
+    /* Chart Styles */
+    .chart-svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .chart-grid {
+      stroke: rgba(255, 255, 255, 0.1);
+      stroke-dasharray: 3 3;
+    }
+
+    .chart-axis {
+      stroke: #94a7c0;
+      font-size: 11px;
+      fill: #94a7c0;
+    }
+
+    .chart-line {
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .line-primary { stroke: var(--primary); }
+    .line-accent { stroke: var(--accent); }
+    .line-purple { stroke: var(--chart-purple); }
+    .line-orange { stroke: var(--chart-orange); }
+    .line-cyan { stroke: var(--chart-cyan); }
+
+    /* Legend */
+    .chart-legend {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 3px;
+      border-radius: 2px;
+    }
+
+    .legend-dot.primary { background-color: var(--primary); }
+    .legend-dot.accent { background-color: var(--accent); }
+    .legend-dot.purple { background-color: var(--chart-purple); }
+    .legend-dot.orange { background-color: var(--chart-orange); }
+    .legend-dot.cyan { background-color: var(--chart-cyan); }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    /* Utility */
+    .text-accent { color: var(--accent); }
+    .text-primary { color: var(--primary); }
+    .text-muted { color: var(--muted-foreground); }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Mobile Menu Overlay -->
+    <div class="mobile-menu-overlay" id="mobileOverlay" onclick="toggleMobileMenu()"></div>
+    
+    <!-- Mobile Sidebar -->
+    <div class="mobile-sidebar" id="mobileSidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <div class="logo-text">
+          <h1>스마트 에너지 관리 시스템</h1>
+          <p>AI 기반 전력 최적화</p>
+        </div>
+      </div>
+      <nav class="nav-menu" id="mobileNavMenu"></nav>
+    </div>
+
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <div class="logo-text">
+          <h1>스마트 에너지 관리 시스템</h1>
+          <p>AI 기반 전력 최적화</p>
+        </div>
+      </div>
+
+      <nav class="nav-menu" id="navMenu">
+        <!-- Nav items will be populated by JS -->
+      </nav>
+
+      <div class="sidebar-status">
+        <h3>시스템 상태</h3>
+        <div class="status-row">
+          <span class="label">연결 상태</span>
+          <span class="value"><span class="status-dot pulse"></span> 정상</span>
+        </div>
+        <div class="status-row">
+          <span class="label">서버 상태</span>
+          <span class="value"><span class="status-dot"></span> 정상</span>
+        </div>
+        <div class="status-row">
+          <span class="label">DB 상태</span>
+          <span class="value"><span class="status-dot"></span> 정상</span>
+        </div>
+        <div class="status-row">
+          <span class="label">모델 상태</span>
+          <span class="value"><span class="status-dot"></span> 활성</span>
+        </div>
+        <div class="status-row status-divider">
+          <span class="label">업타임</span>
+          <span class="value font-medium">2일 14시간 30분</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Header -->
+      <header class="header">
+        <div class="header-left">
+          <button class="menu-btn" onclick="toggleMobileMenu()">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          </button>
+          <div class="header-title">
+            <h2 id="pageTitle">대시보드</h2>
+            <p id="pageDescription"></p>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="header-info">
+            <div class="weather-badge" id="weatherBadge">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+              <span class="temp" id="temperature">--°C</span>
+              <span class="desc" id="weatherDesc">(로딩중)</span>
+            </div>
+            <div class="datetime">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+              <span id="currentTime">--</span>
+            </div>
+          </div>
+          <button class="icon-btn" id="themeToggle" onclick="toggleTheme()" title="테마 전환">
+            <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+          <button class="icon-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <span class="notification-dot"></span>
+          </button>
+          <button class="icon-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Content Area -->
+      <div class="content-area">
+        <!-- Dashboard Page -->
+        <div class="page active" id="page-dashboard">
+          <div class="space-y-6">
+            <!-- Tables Grid -->
+            <div class="grid-2">
+              <!-- Influent Table -->
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">유입수 수질 현황</h3>
+                  <span class="card-subtitle">2025-06-01 14:30 기준</span>
+                </div>
+                <div class="card-content">
+                  <div class="table-wrapper">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>항목</th>
+                          <th class="center">단위</th>
+                          <th class="center">현재 값</th>
+                          <th class="center">평균</th>
+                          <th class="center">최대</th>
+                          <th class="center">최소</th>
+                          <th class="center">기준</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td class="font-medium">TOC</td>
+                          <td class="center muted">mg/L</td>
+                          <td class="center primary">45.2</td>
+                          <td class="center">43.1</td>
+                          <td class="center">58.3</td>
+                          <td class="center">32.1</td>
+                          <td class="center muted">-</td>
+                        </tr>
+                        <tr>
+                          <td class="font-medium">T-N</td>
+                          <td class="center muted">mg/L</td>
+                          <td class="center primary">38.7</td>
+                          <td class="center">36.4</td>
+                          <td class="center">42.8</td>
+                          <td class="center">28.6</td>
+                          <td class="center muted">-</td>
+                        </tr>
+                        <tr>
+                          <td class="font-medium">pH</td>
+                          <td class="center muted">-</td>
+                          <td class="center primary">7.23</td>
+                          <td class="center">7.18</td>
+                          <td class="center">7.45</td>
+                          <td class="center">6.85</td>
+                          <td class="center muted">6.0 ~ 9.0</td>
+                        </tr>
+                        <tr>
+                          <td class="font-medium">수온</td>
+                          <td class="center muted">℃</td>
+                          <td class="center primary">18.6</td>
+                          <td class="center">18.2</td>
+                          <td class="center">19.8</td>
+                          <td class="center">16.4</td>
+                          <td class="center muted">-</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Effluent Table -->
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">방류수 수질 현황</h3>
+                  <span class="card-subtitle">2025-06-01 14:30 기준</span>
+                </div>
+                <div class="card-content">
+                  <div class="table-wrapper">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>항목</th>
+                          <th class="center">단위</th>
+                          <th class="center">현재 값</th>
+                          <th class="center">기준</th>
+                          <th class="center">판정</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td class="font-medium">DO</td>
+                          <td class="center muted">mg/L</td>
+                          <td class="center primary">6.2</td>
+                          <td class="center muted">2.0 이상</td>
+                          <td class="center"><span class="badge badge-success">적합</span></td>
+                        </tr>
+                        <tr>
+                          <td class="font-medium">TOC</td>
+                          <td class="center muted">mg/L</td>
+                          <td class="center primary">8.4</td>
+                          <td class="center muted">20 이하</td>
+                          <td class="center"><span class="badge badge-success">적합</span></td>
+                        </tr>
+                        <tr>
+                          <td class="font-medium">T-N</td>
+                          <td class="center muted">mg/L</td>
+                          <td class="center primary">6.7</td>
+                          <td class="center muted">10 이하</td>
+                          <td class="center"><span class="badge badge-success">적합</span></td>
+                        </tr>
+                        <tr>
+                          <td class="font-medium">pH</td>
+                          <td class="center muted">-</td>
+                          <td class="center primary">7.15</td>
+                          <td class="center muted">6.0 ~ 9.0</td>
+                          <td class="center"><span class="badge badge-success">적합</span></td>
+                        </tr>
+                        <tr>
+                          <td class="font-medium">수온</td>
+                          <td class="center muted">℃</td>
+                          <td class="center primary">17.8</td>
+                          <td class="center muted">45 이하</td>
+                          <td class="center"><span class="badge badge-success">적합</span></td>
+                        </tr>
+                        <tr>
+                          <td class="font-medium">SS</td>
+                          <td class="center muted">mg/L</td>
+                          <td class="center primary">8</td>
+                          <td class="center muted">10 이하</td>
+                          <td class="center"><span class="badge badge-success">적합</span></td>
+                        </tr>
+                        <tr>
+                          <td class="font-medium">BOD</td>
+                          <td class="center muted">mg/L</td>
+                          <td class="center primary">5.1</td>
+                          <td class="center muted">10 이하</td>
+                          <td class="center"><span class="badge badge-success">적합</span></td>
+                        </tr>
+                        <tr>
+                          <td class="font-medium">COD</td>
+                          <td class="center muted">mg/L</td>
+                          <td class="center primary">12.3</td>
+                          <td class="center muted">20 이하</td>
+                          <td class="center"><span class="badge badge-success">적합</span></td>
+                        </tr>
+                        <tr>
+                          <td class="font-medium">총인 (T-P)</td>
+                          <td class="center muted">mg/L</td>
+                          <td class="center primary">0.8</td>
+                          <td class="center muted">1.0 이하</td>
+                          <td class="center"><span class="badge badge-success">적합</span></td>
+                        </tr>
+                        <tr>
+                          <td class="font-medium">대장균군</td>
+                          <td class="center muted">CFU/100mL</td>
+                          <td class="center primary">30</td>
+                          <td class="center muted">3,000 이하</td>
+                          <td class="center"><span class="badge badge-success">적합</span></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chart Panel -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">폭기조 수질 변화 그래프</h3>
+                <div class="btn-group">
+                  <button class="btn btn-primary" data-tab="realtime">실시간</button>
+                  <button class="btn btn-secondary" data-tab="1hour">1시간</button>
+                  <button class="btn btn-secondary" data-tab="6hour">6시간</button>
+                  <button class="btn btn-secondary" data-tab="1day">1일</button>
+                </div>
+              </div>
+              <div class="card-content">
+                <div class="chart-container" id="qualityChart">
+                  <svg class="chart-svg" viewBox="0 0 800 300" preserveAspectRatio="xMidYMid meet">
+                    <defs>
+                      <linearGradient id="miniChartGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stop-color="#1f86ff" stop-opacity="0.4"/>
+                        <stop offset="95%" stop-color="#1f86ff" stop-opacity="0"/>
+                      </linearGradient>
+                    </defs>
+                    <!-- Grid Lines -->
+                    <g class="chart-grid">
+                      <line x1="60" y1="50" x2="780" y2="50"/>
+                      <line x1="60" y1="100" x2="780" y2="100"/>
+                      <line x1="60" y1="150" x2="780" y2="150"/>
+                      <line x1="60" y1="200" x2="780" y2="200"/>
+                      <line x1="60" y1="250" x2="780" y2="250"/>
+                    </g>
+                    <!-- Y Axis Labels -->
+                    <g class="chart-axis">
+                      <text x="50" y="55" text-anchor="end">25</text>
+                      <text x="50" y="105" text-anchor="end">20</text>
+                      <text x="50" y="155" text-anchor="end">15</text>
+                      <text x="50" y="205" text-anchor="end">10</text>
+                      <text x="50" y="255" text-anchor="end">5</text>
+                    </g>
+                    <!-- X Axis Labels -->
+                    <g class="chart-axis">
+                      <text x="100" y="280" text-anchor="middle">06:00</text>
+                      <text x="200" y="280" text-anchor="middle">08:00</text>
+                      <text x="300" y="280" text-anchor="middle">09:00</text>
+                      <text x="400" y="280" text-anchor="middle">10:00</text>
+                      <text x="500" y="280" text-anchor="middle">11:00</text>
+                      <text x="600" y="280" text-anchor="middle">12:00</text>
+                      <text x="700" y="280" text-anchor="middle">13:00</text>
+                    </g>
+                    <!-- DO Line -->
+                    <polyline class="chart-line line-primary" points="100,242 150,238 200,242 250,238 300,238 350,242 400,238 450,238 500,242 550,242 600,238 650,238 700,242 750,238"/>
+                    <!-- TOC Line -->
+                    <polyline class="chart-line line-accent" points="100,117 150,120 200,122 250,115 300,118 350,125 400,113 450,128 500,130 550,120 600,133 650,135 700,125 750,128"/>
+                    <!-- T-N Line -->
+                    <polyline class="chart-line line-purple" points="100,188 150,196 200,190 250,182 300,186 350,188 400,178 450,184 500,172 550,182 600,190 650,186 700,168 750,175"/>
+                    <!-- pH Line -->
+                    <polyline class="chart-line line-orange" points="100,196 150,192 200,196 250,192 300,196 350,200 400,192 450,188 500,192 550,196 600,200 650,192 700,188 750,192"/>
+                    <!-- Temp Line -->
+                    <polyline class="chart-line line-cyan" points="100,150 150,146 200,140 250,144 300,138 350,142 400,135 450,136 500,130 550,135 600,132 650,134 700,138 750,140"/>
+                  </svg>
+                </div>
+                <div class="chart-legend">
+                  <div class="legend-item"><span class="legend-dot primary"></span> DO (mg/L)</div>
+                  <div class="legend-item"><span class="legend-dot accent"></span> TOC (mg/L)</div>
+                  <div class="legend-item"><span class="legend-dot purple"></span> T-N (mg/L)</div>
+                  <div class="legend-item"><span class="legend-dot orange"></span> pH</div>
+                  <div class="legend-item"><span class="legend-dot cyan"></span> 수온 (℃)</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Metrics Grid -->
+            <div class="grid-3">
+              <!-- Metric Card 1 -->
+              <div class="card metric-card">
+                <div class="card-content">
+                  <div class="metric-content">
+                    <div class="metric-icon primary">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                    </div>
+                    <div class="metric-info">
+                      <p class="metric-label">현재 전력 사용량</p>
+                      <p class="metric-value">125.4<span class="unit">kW</span></p>
+                      <p class="metric-change">전일 대비 <span class="value">▼ 8.3%</span></p>
+                    </div>
+                  </div>
+                  <div class="metric-chart">
+                    <svg class="mini-chart" viewBox="0 0 100 60">
+                      <path class="fill" d="M0,60 L0,40 L12,35 L25,42 L37,38 L50,28 L62,32 L75,15 L87,22 L100,30 L100,60 Z"/>
+                      <path class="stroke" d="M0,40 L12,35 L25,42 L37,38 L50,28 L62,32 L75,15 L87,22 L100,30"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Metric Card 2 -->
+              <div class="card metric-card">
+                <div class="card-content">
+                  <div class="metric-content">
+                    <div class="metric-icon purple">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                    </div>
+                    <div class="metric-info">
+                      <p class="metric-label">예측 전력 사용량</p>
+                      <p class="metric-value">142.7<span class="unit">kW</span></p>
+                      <p class="metric-change">예측 대비 <span class="value">▼ 5.7%</span></p>
+                    </div>
+                  </div>
+                  <div class="metric-chart">
+                    <svg class="mini-chart" viewBox="0 0 100 60">
+                      <path class="fill" d="M0,60 L0,40 L12,35 L25,42 L37,38 L50,28 L62,32 L75,15 L87,22 L100,30 L100,60 Z"/>
+                      <path class="stroke" d="M0,40 L12,35 L25,42 L37,38 L50,28 L62,32 L75,15 L87,22 L100,30"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Metric Card 3 -->
+              <div class="card metric-card">
+                <div class="card-content">
+                  <div class="metric-content">
+                    <div class="metric-icon accent">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    </div>
+                    <div class="metric-info">
+                      <p class="metric-label">금일 누적 사용량</p>
+                      <p class="metric-value">2,453<span class="unit">kWh</span></p>
+                      <p class="metric-change">전일 대비 <span class="value">▼ 3.2%</span></p>
+                    </div>
+                  </div>
+                  <div class="metric-chart">
+                    <svg class="mini-chart" viewBox="0 0 100 60">
+                      <path class="fill" d="M0,60 L0,40 L12,35 L25,42 L37,38 L50,28 L62,32 L75,15 L87,22 L100,30 L100,60 Z"/>
+                      <path class="stroke" d="M0,40 L12,35 L25,42 L37,38 L50,28 L62,32 L75,15 L87,22 L100,30"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Metric Card 4 -->
+              <div class="card metric-card">
+                <div class="card-content">
+                  <div class="metric-content">
+                    <div class="metric-icon orange">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                    </div>
+                    <div class="metric-info">
+                      <p class="metric-label">월간 누적 사용량</p>
+                      <p class="metric-value">68,420<span class="unit">kWh</span></p>
+                      <p class="metric-change">전월 대비 <span class="value">▼ 4.1%</span></p>
+                    </div>
+                  </div>
+                  <div class="metric-chart">
+                    <svg class="mini-chart" viewBox="0 0 100 60">
+                      <path class="fill" d="M0,60 L0,40 L12,35 L25,42 L37,38 L50,28 L62,32 L75,15 L87,22 L100,30 L100,60 Z"/>
+                      <path class="stroke" d="M0,40 L12,35 L25,42 L37,38 L50,28 L62,32 L75,15 L87,22 L100,30"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Metric Card 5 -->
+              <div class="card metric-card">
+                <div class="card-content">
+                  <div class="metric-content">
+                    <div class="metric-icon cyan">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="20" y2="10"/><line x1="18" x2="18" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="16"/></svg>
+                    </div>
+                    <div class="metric-info">
+                      <p class="metric-label">일일 평균 사용량</p>
+                      <p class="metric-value">2,281<span class="unit">kWh</span></p>
+                      <p class="metric-change">30일 평균 대비 <span class="value">▼ 2.8%</span></p>
+                    </div>
+                  </div>
+                  <div class="metric-chart">
+                    <svg class="mini-chart" viewBox="0 0 100 60">
+                      <path class="fill" d="M0,60 L0,40 L12,35 L25,42 L37,38 L50,28 L62,32 L75,15 L87,22 L100,30 L100,60 Z"/>
+                      <path class="stroke" d="M0,40 L12,35 L25,42 L37,38 L50,28 L62,32 L75,15 L87,22 L100,30"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Metric Card 6 -->
+              <div class="card metric-card">
+                <div class="card-content">
+                  <div class="metric-content">
+                    <div class="metric-icon destructive">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                    </div>
+                    <div class="metric-info">
+                      <p class="metric-label">예측 오차율</p>
+                      <p class="metric-value">3.2<span class="unit">%</span></p>
+                      <p class="metric-change">전일 대비 <span class="value">▼ 1.5%p</span></p>
+                    </div>
+                  </div>
+                  <div class="metric-chart">
+                    <svg class="mini-chart" viewBox="0 0 100 60">
+                      <path class="fill" d="M0,60 L0,40 L12,35 L25,42 L37,38 L50,28 L62,32 L75,15 L87,22 L100,30 L100,60 Z"/>
+                      <path class="stroke" d="M0,40 L12,35 L25,42 L37,38 L50,28 L62,32 L75,15 L87,22 L100,30"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monitoring Page -->
+        <div class="page" id="page-monitoring">
+          <div class="grid-main-side">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">실시간 센서 모니터링</h3>
+                <span class="card-subtitle">1초 단위 갱신</span>
+              </div>
+              <div class="card-content">
+                <div class="chart-container tall">
+                  <svg class="chart-svg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid meet">
+                    <!-- Grid Lines -->
+                    <g class="chart-grid">
+                      <line x1="60" y1="50" x2="780" y2="50"/>
+                      <line x1="60" y1="130" x2="780" y2="130"/>
+                      <line x1="60" y1="210" x2="780" y2="210"/>
+                      <line x1="60" y1="290" x2="780" y2="290"/>
+                      <line x1="60" y1="370" x2="780" y2="370"/>
+                    </g>
+                    <!-- Y Axis Labels -->
+                    <g class="chart-axis">
+                      <text x="50" y="55" text-anchor="end">160</text>
+                      <text x="50" y="135" text-anchor="end">120</text>
+                      <text x="50" y="215" text-anchor="end">80</text>
+                      <text x="50" y="295" text-anchor="end">40</text>
+                      <text x="50" y="375" text-anchor="end">0</text>
+                    </g>
+                    <!-- X Axis Labels -->
+                    <g class="chart-axis">
+                      <text x="100" y="400" text-anchor="middle">06:00</text>
+                      <text x="200" y="400" text-anchor="middle">08:00</text>
+                      <text x="300" y="400" text-anchor="middle">09:00</text>
+                      <text x="400" y="400" text-anchor="middle">10:00</text>
+                      <text x="500" y="400" text-anchor="middle">11:00</text>
+                      <text x="600" y="400" text-anchor="middle">12:00</text>
+                      <text x="700" y="400" text-anchor="middle">13:00</text>
+                    </g>
+                    <!-- Current Power Line -->
+                    <polyline class="chart-line line-primary" points="100,290 150,282 200,270 250,258 300,236 350,216 400,200 450,185 500,177 550,188 600,166 650,170 700,174 750,182"/>
+                    <!-- Predicted Power Line -->
+                    <polyline class="chart-line line-purple" points="100,282 150,270 200,254 250,242 300,225 350,206 400,186 450,167 500,147 550,163 600,143 650,135 700,131 750,139"/>
+                  </svg>
+                </div>
+                <div class="chart-legend">
+                  <div class="legend-item"><span class="legend-dot primary"></span> 현재 전력(kW)</div>
+                  <div class="legend-item"><span class="legend-dot purple"></span> 예측 전력(kW)</div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">실시간 상태</h3>
+              </div>
+              <div class="card-content">
+                <div class="status-panel">
+                  <div class="status-item">
+                    <span class="label">유입수 TOC</span>
+                    <span class="value">45.2 mg/L</span>
+                  </div>
+                  <div class="status-item">
+                    <span class="label">폭기조 DO</span>
+                    <span class="value">1.2 mg/L</span>
+                  </div>
+                  <div class="status-item">
+                    <span class="label">방류수 TOC</span>
+                    <span class="value">8.4 mg/L</span>
+                  </div>
+                  <div class="status-item">
+                    <span class="label">현재 전력</span>
+                    <span class="value">125.4 kW</span>
+                  </div>
+                  <div class="status-item">
+                    <span class="label">수집 상태</span>
+                    <span class="badge badge-success">정상</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Analysis Page -->
+        <div class="page" id="page-analysis">
+          <div class="grid-main-side">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">일별 전력 사용량 분석</h3>
+                <span class="card-subtitle">최근 7일</span>
+              </div>
+              <div class="card-content">
+                <div class="chart-container tall">
+                  <svg class="chart-svg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid meet">
+                    <!-- Grid Lines -->
+                    <g class="chart-grid">
+                      <line x1="60" y1="50" x2="780" y2="50"/>
+                      <line x1="60" y1="130" x2="780" y2="130"/>
+                      <line x1="60" y1="210" x2="780" y2="210"/>
+                      <line x1="60" y1="290" x2="780" y2="290"/>
+                      <line x1="60" y1="370" x2="780" y2="370"/>
+                    </g>
+                    <!-- Y Axis Labels -->
+                    <g class="chart-axis">
+                      <text x="50" y="55" text-anchor="end">3000</text>
+                      <text x="50" y="135" text-anchor="end">2250</text>
+                      <text x="50" y="215" text-anchor="end">1500</text>
+                      <text x="50" y="295" text-anchor="end">750</text>
+                      <text x="50" y="375" text-anchor="end">0</text>
+                    </g>
+                    <!-- X Axis Labels -->
+                    <g class="chart-axis">
+                      <text x="120" y="400" text-anchor="middle">05/26</text>
+                      <text x="220" y="400" text-anchor="middle">05/27</text>
+                      <text x="320" y="400" text-anchor="middle">05/28</text>
+                      <text x="420" y="400" text-anchor="middle">05/29</text>
+                      <text x="520" y="400" text-anchor="middle">05/30</text>
+                      <text x="620" y="400" text-anchor="middle">05/31</text>
+                      <text x="720" y="400" text-anchor="middle">06/01</text>
+                    </g>
+                    <!-- Usage Bars -->
+                    <g fill="rgba(31,134,255,0.72)">
+                      <rect x="95" y="135" width="30" height="235" rx="4"/>
+                      <rect x="195" y="118" width="30" height="252" rx="4"/>
+                      <rect x="295" y="130" width="30" height="240" rx="4"/>
+                      <rect x="395" y="103" width="30" height="267" rx="4"/>
+                      <rect x="495" y="82" width="30" height="288" rx="4"/>
+                      <rect x="595" y="116" width="30" height="254" rx="4"/>
+                      <rect x="695" y="111" width="30" height="259" rx="4"/>
+                    </g>
+                    <!-- Predict Bars -->
+                    <g fill="rgba(31,211,111,0.58)">
+                      <rect x="130" y="127" width="30" height="243" rx="4"/>
+                      <rect x="230" y="122" width="30" height="248" rx="4"/>
+                      <rect x="330" y="119" width="30" height="251" rx="4"/>
+                      <rect x="430" y="103" width="30" height="267" rx="4"/>
+                      <rect x="530" y="93" width="30" height="277" rx="4"/>
+                      <rect x="630" y="107" width="30" height="263" rx="4"/>
+                      <rect x="730" y="101" width="30" height="269" rx="4"/>
+                    </g>
+                  </svg>
+                </div>
+                <div class="chart-legend">
+                  <div class="legend-item"><span class="legend-dot primary"></span> 전력 사용량(kWh)</div>
+                  <div class="legend-item"><span class="legend-dot accent"></span> 예측 사용량(kWh)</div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">분석 요약</h3>
+              </div>
+              <div class="card-content">
+                <div class="summary-panel">
+                  <div class="summary-item">
+                    <span class="label">평균 사용량</span>
+                    <span class="value">2,381 kWh</span>
+                  </div>
+                  <div class="summary-item">
+                    <span class="label">최대 사용일</span>
+                    <span class="value">2025-05-30</span>
+                  </div>
+                  <div class="summary-item">
+                    <span class="label">절감률</span>
+                    <span class="value highlight">▼ 4.8%</span>
+                  </div>
+                  <div class="summary-item">
+                    <span class="label">주요 영향 인자</span>
+                    <span class="value">유량, DO, 수온</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alarm Page -->
+        <div class="page" id="page-alarm">
+          <div class="card" style="height: 100%;">
+            <div class="card-header">
+              <h3 class="card-title">알람 관리</h3>
+              <span class="card-subtitle">최근 발생 알람</span>
+            </div>
+            <div class="card-content">
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>등급</th>
+                      <th>내용</th>
+                      <th class="center">발생 시간</th>
+                      <th class="center">상태</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><span class="badge badge-danger">경고</span></td>
+                      <td>전력 사용량 임계치 초과</td>
+                      <td class="center muted">14:25</td>
+                      <td class="center"><span class="badge badge-warning">확인 필요</span></td>
+                    </tr>
+                    <tr>
+                      <td><span class="badge" style="background-color: #f59e0b; color: white;">주의</span></td>
+                      <td>예측 오차율 증가</td>
+                      <td class="center muted">13:50</td>
+                      <td class="center"><span class="badge badge-warning">확인 필요</span></td>
+                    </tr>
+                    <tr>
+                      <td><span class="badge badge-info">정보</span></td>
+                      <td>데이터 업데이트 완료</td>
+                      <td class="center muted">12:30</td>
+                      <td class="center"><span class="badge badge-success">완료</span></td>
+                    </tr>
+                    <tr>
+                      <td><span class="badge badge-info">정보</span></td>
+                      <td>모델 상태 정상</td>
+                      <td class="center muted">11:10</td>
+                      <td class="center"><span class="badge badge-success">완료</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data Management Page -->
+        <div class="page" id="page-data">
+          <div class="card" style="height: 100%;">
+            <div class="card-header">
+              <h3 class="card-title">데이터 관리</h3>
+              <span class="card-subtitle">센서 데이터 수집 현황</span>
+            </div>
+            <div class="card-content">
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>데이터 소스</th>
+                      <th class="center">수집 주기</th>
+                      <th class="center">최근 수집</th>
+                      <th class="center">상태</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="font-medium">유입수 센서</td>
+                      <td class="center muted">1분</td>
+                      <td class="center muted">2025-06-01 14:30:20</td>
+                      <td class="center"><span class="badge badge-success">정상</span></td>
+                    </tr>
+                    <tr>
+                      <td class="font-medium">폭기조 센서</td>
+                      <td class="center muted">1분</td>
+                      <td class="center muted">2025-06-01 14:30:19</td>
+                      <td class="center"><span class="badge badge-success">정상</span></td>
+                    </tr>
+                    <tr>
+                      <td class="font-medium">방류수 센서</td>
+                      <td class="center muted">1분</td>
+                      <td class="center muted">2025-06-01 14:30:18</td>
+                      <td class="center"><span class="badge badge-success">정상</span></td>
+                    </tr>
+                    <tr>
+                      <td class="font-medium">전력 계측기</td>
+                      <td class="center muted">5초</td>
+                      <td class="center muted">2025-06-01 14:30:25</td>
+                      <td class="center"><span class="badge badge-success">정상</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Settings Page -->
+        <div class="page" id="page-settings">
+          <div class="card" style="height: 100%;">
+            <div class="card-header">
+              <h3 class="card-title">설정</h3>
+              <span class="card-subtitle">시스템 동작 설정</span>
+            </div>
+            <div class="card-content">
+              <div class="settings-grid">
+                <div class="form-group">
+                  <label class="form-label">화면 모드</label>
+                  <select class="form-select">
+                    <option value="dark" selected>다크 모드</option>
+                    <option value="light">라이트 모드</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">데이터 갱신 주기</label>
+                  <select class="form-select">
+                    <option value="1s" selected>1초</option>
+                    <option value="5s">5초</option>
+                    <option value="1m">1분</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">알람 임계값</label>
+                  <input type="text" class="form-input" value="150 kW">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">서버 주소</label>
+                  <input type="text" class="form-input" value="http://localhost:8000">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- System Status Page -->
+        <div class="page" id="page-system">
+          <div class="grid-4">
+            <div class="card system-card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg>
+                  서버 상태
+                </h3>
+              </div>
+              <div class="card-content">
+                <span class="system-value">정상</span>
+              </div>
+            </div>
+            <div class="card system-card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+                  DB 상태
+                </h3>
+              </div>
+              <div class="card-content">
+                <span class="system-value">정상</span>
+              </div>
+            </div>
+            <div class="card system-card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>
+                  모델 상태
+                </h3>
+              </div>
+              <div class="card-content">
+                <span class="system-value">활성</span>
+              </div>
+            </div>
+            <div class="card system-card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" x2="12.01" y1="20" y2="20"/></svg>
+                  연결 상태
+                </h3>
+              </div>
+              <div class="card-content">
+                <span class="system-value">연결됨</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="footer">
+        <span>데이터 수집 상태: <b>정상</b></span>
+        <span class="footer-item sm">최근 업데이트: 2025-06-01 14:30:20</span>
+        <span class="footer-item md">데이터 소스: 12개 센서</span>
+        <span>연결 상태: <b>● 연결됨</b></span>
+        <span class="footer-item lg">버전: 1.0.0</span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    // Menu Items Configuration
+    const menuItems = [
+      { id: 'dashboard', label: '대시보드', icon: 'layout-dashboard' },
+      { id: 'monitoring', label: '실시간 모니터링', icon: 'activity' },
+      { id: 'analysis', label: '데이터 분석', icon: 'bar-chart' },
+      { id: 'alarm', label: '알람 관리', icon: 'bell' },
+      { id: 'data', label: '데이터 관리', icon: 'database' },
+      { id: 'settings', label: '설정', icon: 'settings' },
+      { id: 'system', label: '시스템 상태', icon: 'server' },
+    ];
+
+    const pageInfo = {
+      dashboard: ['대시보드', ''],
+      monitoring: ['실시간 모니터링', '실시간 센서값과 전력 사용량 흐름을 확인합니다.'],
+      analysis: ['데이터 분석', '수집된 데이터를 기반으로 사용량과 수질 변화를 분석합니다.'],
+      alarm: ['알람 관리', '발생한 알람과 조치 상태를 관리합니다.'],
+      data: ['데이터 관리', '센서 및 계측기 데이터 수집 상태를 관리합니다.'],
+      settings: ['설정', '화면, 데이터 갱신, 서버 주소 등 시스템 설정을 변경합니다.'],
+      system: ['시스템 상태', '서버, DB, 모델, 연결 상태를 확인합니다.'],
+    };
+
+    // Icon SVGs
+    const icons = {
+      'layout-dashboard': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>',
+      'activity': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>',
+      'bar-chart': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="20" y2="10"/><line x1="18" x2="18" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="16"/></svg>',
+      'bell': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+      'database': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>',
+      'settings': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
+      'server': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg>',
+    };
+
+    let currentPage = 'dashboard';
+
+    // Initialize Navigation
+    function initNavigation() {
+      const navMenu = document.getElementById('navMenu');
+      const mobileNavMenu = document.getElementById('mobileNavMenu');
+      
+      const navHTML = menuItems.map(item => `
+        <button class="nav-item ${item.id === currentPage ? 'active' : ''}" data-page="${item.id}">
+          ${icons[item.icon]}
+          <span>${item.label}</span>
+        </button>
+      `).join('');
+
+      navMenu.innerHTML = navHTML;
+      mobileNavMenu.innerHTML = navHTML;
+
+      // Add event listeners
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          navigateTo(btn.dataset.page);
+          closeMobileMenu();
+        });
+      });
+    }
+
+    // Navigate to Page
+    function navigateTo(pageId) {
+      currentPage = pageId;
+      
+      // Update active nav item
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.toggle('active', item.dataset.page === pageId);
+      });
+
+      // Update page visibility
+      document.querySelectorAll('.page').forEach(page => {
+        page.classList.toggle('active', page.id === `page-${pageId}`);
+      });
+
+      // Update header
+      document.getElementById('pageTitle').textContent = pageInfo[pageId][0];
+      document.getElementById('pageDescription').textContent = pageInfo[pageId][1];
+    }
+
+    // Mobile Menu
+    function toggleMobileMenu() {
+      document.getElementById('mobileOverlay').classList.toggle('active');
+      document.getElementById('mobileSidebar').classList.toggle('active');
+    }
+
+    function closeMobileMenu() {
+      document.getElementById('mobileOverlay').classList.remove('active');
+      document.getElementById('mobileSidebar').classList.remove('active');
+    }
+
+    // Theme Toggle
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isLight = root.classList.toggle('light');
+      
+      // Update icon visibility
+      document.getElementById('sunIcon').style.display = isLight ? 'block' : 'none';
+      document.getElementById('moonIcon').style.display = isLight ? 'none' : 'block';
+      
+      // Save preference
+      localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    }
+
+    function initTheme() {
+      const savedTheme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      
+      // Apply saved theme or system preference
+      if (savedTheme === 'light' || (!savedTheme && !prefersDark)) {
+        document.documentElement.classList.add('light');
+        document.getElementById('sunIcon').style.display = 'block';
+        document.getElementById('moonIcon').style.display = 'none';
+      }
+    }
+
+    // Update Time
+    function updateTime() {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('ko-KR', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      });
+      const timeStr = now.toLocaleTimeString('ko-KR', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      });
+      document.getElementById('currentTime').textContent = `${dateStr} ${timeStr}`;
+    }
+
+    // Fetch Weather
+    async function fetchWeather() {
+      try {
+        const res = await fetch(
+          'https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.978&current=temperature_2m,weather_code&timezone=Asia/Seoul'
+        );
+        const data = await res.json();
+        if (data.current) {
+          const temp = Math.round(data.current.temperature_2m);
+          const code = data.current.weather_code;
+          const desc = getWeatherDescription(code);
+          
+          document.getElementById('temperature').textContent = `${temp}°C`;
+          document.getElementById('weatherDesc').textContent = `(${desc})`;
+        }
+      } catch (error) {
+        console.error('날씨 정보를 가져오는데 실패했습니다:', error);
+      }
+    }
+
+    function getWeatherDescription(code) {
+      if (code === 0) return '맑음';
+      if (code >= 1 && code <= 3) return '구름';
+      if (code >= 45 && code <= 48) return '안���';
+      if (code >= 51 && code <= 67) return '비';
+      if (code >= 71 && code <= 77) return '눈';
+      if (code >= 80 && code <= 82) return '소나기';
+      if (code >= 95 && code <= 99) return '뇌우';
+      return '흐림';
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      initNavigation();
+      updateTime();
+      fetchWeather();
+      
+      // Update time every second
+      setInterval(updateTime, 1000);
+      
+      // Update weather every 30 minutes
+      setInterval(fetchWeather, 30 * 60 * 1000);
+    });
+  </script>
+</body>
+</html>
